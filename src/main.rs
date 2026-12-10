@@ -21,17 +21,10 @@ fn main() {
 
     match cli.command {
         Commands::Add { url } => {
-            let res = feed::fetch(&url);
+            let res = feed::retrieve(&url);
             match res {
                 Ok(content) => {
-                    let parse_result = feed::parse(&content);
-                    match parse_result {
-                        Ok(feed) => {
-                            println!("{:#?}", &feed);
-                        },
-                        Err(e) => eprintln!("Error parsing feed: {}", e),
-                    }
-
+                    println!("{:#?}", &content);
                 },
                 Err(e) => eprintln!("Error fetching feed: {}", e),
             }
