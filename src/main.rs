@@ -1,6 +1,7 @@
 use clap::{Parser, Subcommand};
 
 mod feed;
+mod storage;
 
 #[derive(Subcommand)]
 enum Commands {
@@ -16,19 +17,25 @@ struct Cli {
     command: Commands,
 }
 
-fn main() {
+fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
+    let conn = storage::init()?;
+
 
     match cli.command {
         Commands::Add { url } => {
-            let res = feed::retrieve(&url);
-            match res {
-                Ok(content) => {
-                    println!("{:#?}", &content);
-                },
-                Err(e) => eprintln!("Error fetching feed: {}", e),
-            }
+            let feed = feed::retrieve(&url)?;
+            let title = match feed.title {
+                Some(title) => {
+                    title.content
                 }
+                None => {
+                 "Untitled Feed".to_string()
+                }
+            };
+            storage::add_feed(&conn, &url, &title)?;
+            println!("Added feed: {}", title);
+        }
         Commands::List => {
             println!("Listing feeds")
         }
@@ -40,4 +47,6 @@ fn main() {
         }
     }
 
+    Ok(())
 }
+
