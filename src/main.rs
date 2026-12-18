@@ -25,18 +25,21 @@ fn main() -> anyhow::Result<()> {
 
     match cli.command {
         Commands::Add { url } => {
-            let feed = feed::retrieve(&url)?;
-            let title = match feed.title {
+            let parsed_feed = feed::retrieve(&url)?;
+            let title = match parsed_feed.title {
                 Some(title) => title.content,
                 None => "Untitled Feed".to_string(),
             };
-            storage::add_feed(&conn, &url, &title)?;
+            storage::add_subscription(&conn, &url, &title)?;
             println!("Added feed: {}", title);
         }
         Commands::List => {
-           let list = storage::list_feeds(&conn)?;
-            for n in list{
-                println!("{}|{}|{}",n.id, n.title, n.url);
+            let subscriptions = storage::list_subscriptions(&conn)?;
+            for subscription in subscriptions {
+                println!(
+                    "{}|{}|{}",
+                    subscription.id, subscription.title, subscription.url
+                );
             }
         }
         Commands::Fetch => {
